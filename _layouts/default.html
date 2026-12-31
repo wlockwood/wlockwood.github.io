@@ -1,60 +1,114 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ page.title | default: site.title | escape }}</title>
-  <meta name="description" content="{{ page.description | default: site.description | escape }}" />
-  <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#151515" />
-  <link rel="canonical" href="{{ page.url | absolute_url }}" />
-  <link rel="icon" type="image/svg+xml" href="{{ '/assets/favicon.svg' | relative_url }}" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="{{ page.title | default: site.title | escape }}" />
-  <meta property="og:description" content="{{ page.description | default: site.description | escape }}" />
-  <meta property="og:url" content="{{ page.url | absolute_url }}" />
-  <meta name="twitter:card" content="summary" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}" />
-</head>
-<body>
-  <div class="container">
-    <header class="site-header">
-      <div class="header-top">
-        <div>
-          <h1 class="site-title">{{ site.github_username }}</h1>
-          <div class="spec-meta">
-            <span>AUTHOR: <strong>{{ site.author }}</strong></span>
-            <span>LOC: <strong>{{ site.location }}</strong></span>
-            <span>INDEX: <strong>{{ site.data.projects.items | size }} projects</strong></span>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ page.title | default: site.title | escape }}</title>
+    <meta
+      name="description"
+      content="{{ page.description | default: site.description | escape }}"
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#151515" />
+    <link rel="canonical" href="{{ page.url | absolute_url }}" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="{{ '/assets/favicon.svg' | relative_url }}"
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="{{ page.title | default: site.title | escape }}"
+    />
+    <meta
+      property="og:description"
+      content="{{ page.description | default: site.description | escape }}"
+    />
+    <meta property="og:url" content="{{ page.url | absolute_url }}" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ '/assets/css/style.css' | relative_url }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header class="site-header">
+        <div class="header-top">
+          <div>
+            <h1 class="site-title">{{ site.github_username }}</h1>
+            <div class="spec-meta">
+              <span>AUTHOR: <strong>{{ site.author }}</strong></span>
+              <span>LOC: <strong>{{ site.location }}</strong></span>
+              <span
+                >INDEX:
+                <strong
+                  >{{ site.data.projects.items | size }} projects</strong
+                ></span
+              >
+            </div>
+          </div>
+          <div class="header-actions">
+            <a
+              href="https://github.com/{{ site.github_username }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-outline"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fill-rule="evenodd"
+                  clip-rule="evenodd"
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+                />
+              </svg>
+              <span>github.com/{{ site.github_username }}</span>
+            </a>
           </div>
         </div>
-        <div class="header-actions">
-          <a href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener noreferrer" class="btn-outline">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-            </svg>
-            <span>github.com/{{ site.github_username }}</span>
-          </a>
+
+        <p class="site-intro">
+          Radio &amp; mesh network tooling, 3D-print and laser utilities, and
+          some RTS game AI experiments. Everything is tagged with an readiness
+          level so you know what to expect before checking them out.
+        </p>
+      </header>
+
+      {{ content }}
+
+      <footer class="site-footer">
+        <span
+          >// {{ site.github_username }} &middot; dark-only blueprint
+          index</span
+        >
+        <div class="footer-links">
+          <a
+            href="https://github.com/{{ site.github_username }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub</a
+          >
+          <a
+            href="https://ridgecast.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >ridgecast.org</a
+          >
         </div>
-      </div>
-
-      <p class="site-intro">
-        Local-first Rust apps, radio &amp; mesh network tooling, 3D-print renderers, RTS game AI experiments, and small one-off utilities. Everything is tagged with an honest readiness level so you know what to expect before cloning.
-      </p>
-    </header>
-
-    {{ content }}
-
-    <footer class="site-footer">
-      <span>// {{ site.github_username }} &middot; dark-only blueprint index</span>
-      <div class="footer-links">
-        <a href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://ridgecast.org/" target="_blank" rel="noopener noreferrer">ridgecast.org</a>
-      </div>
-    </footer>
-  </div>
-</body>
+      </footer>
+    </div>
+  </body>
 </html>
