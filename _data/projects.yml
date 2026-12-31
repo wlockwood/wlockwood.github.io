@@ -105,7 +105,7 @@ items:
     license: null
     updated: "Oct 2026"
     repo: "https://github.com/wlockwood/turninator"
-    website: "https://wlockwood.github.io/turninator/"
+    website: "https://will.wija.org/turninator/"
     websiteLabel: "web version ↗"
     description: "Turns raw STL 3D models and planar G-code toolpaths into photorealistic turntable animations and 3D print showcases with realistic layer lines, lighting, and surface finishes."
 
