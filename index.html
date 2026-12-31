@@ -2,261 +2,226 @@
 layout: default
 title: "./ wlockwood — Projects & Applications"
 ---
+{%- assign categories = site.data.projects.categories -%}
+{%- assign stages = site.data.projects.readiness -%}
+{%- assign projects = site.data.projects.items %}
 
-<section class="control-panel blueprint-frame" aria-label="Filters and Readiness Legend">
-  <div class="control-row">
-    <div class="control-heading">
-      <span>Category Filter</span>
-      <button id="reset-filters" type="button" class="reset-link" style="display:none;">[ reset filters ]</button>
+<noscript>
+  <style>
+    .js-only { display: none !important; }
+    .js-only + .control-row { margin-top: 0; padding-top: 0; border-top: 0; }
+    .legend-item { width: 100% !important; pointer-events: none; }
+    .legend-desc { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; white-space: normal !important; }
+  </style>
+</noscript>
+
+<main>
+  <section class="control-panel blueprint-frame" aria-label="Filters and readiness key">
+    <div class="control-row js-only">
+      <div class="control-heading">
+        <h2 id="category-heading">Category Filter</h2>
+        <button id="reset-filters" type="button" class="reset-link" data-reset hidden>[ reset filters ]</button>
+      </div>
+      <div id="category-filters" class="filter-bar" role="group" aria-labelledby="category-heading">
+        <button type="button" data-category="all" class="filter-btn" aria-pressed="true">
+          <span>All</span>
+          <span class="filter-count">[{{ projects | size }}]</span>
+        </button>
+        {%- for cat in categories %}
+        {%- assign cat_items = projects | where: "category", cat.id %}
+        <button type="button" data-category="{{ cat.id }}" class="filter-btn" aria-pressed="false">
+          <span>{{ cat.label | escape }}</span>
+          <span class="filter-count">[{{ cat_items | size }}]</span>
+        </button>
+        {%- endfor %}
+      </div>
     </div>
-    <nav id="category-filters" class="filter-bar" aria-label="Filter by category"></nav>
-  </div>
 
-  <div class="control-row">
-    <div class="control-heading">
-      <span>Readiness Key (click any stage to filter)</span>
-      <span id="active-filter-summary">showing all</span>
+    <div class="control-row">
+      <div class="control-heading">
+        <h2 id="readiness-heading">Readiness Key <span class="control-hint js-only">(select to filter)</span></h2>
+        <span id="active-filter-summary" class="js-only" role="status">showing all ({{ projects | size }})</span>
+      </div>
+      <div id="readiness-legend" class="legend-grid" role="group" aria-labelledby="readiness-heading">
+        {%- for stage in stages %}
+        <button type="button" data-readiness="{{ stage.id }}" class="legend-item" aria-pressed="false">
+          <span class="readiness-badge {{ stage.cssClass }}">
+            <span class="readiness-dot"></span>
+            <span>{{ stage.label | escape }}</span>
+          </span>
+          <span class="legend-desc">{{ stage.desc | escape }}</span>
+        </button>
+        {%- endfor %}
+      </div>
     </div>
-    <div id="readiness-legend" class="legend-grid"></div>
-  </div>
-</section>
+  </section>
 
-<main id="projects-root"></main>
-
-<script>
-  const CATEGORIES = {{ site.data.projects.categories | jsonify }};
-  const READINESS = {{ site.data.projects.readiness | jsonify }};
-  const PROJECTS = {{ site.data.projects.items | jsonify }};
-
-  const LANGUAGE_COLORS = {
-    Rust: '#dea584',
-    Python: '#4b8bbe',
-    HTML: '#e34c26',
-    Java: '#d69e2e',
-    Data: '#94a3b8',
-    'Web App': '#63c0f5',
-  };
-
-  const state = {
-    activeCategory: 'all',
-    activeReadiness: 'all',
-    copiedId: null,
-  };
-
-  let copyTimer = null;
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function getReadiness(id) {
-    return READINESS.find((r) => r.id === id) || READINESS[READINESS.length - 1];
-  }
-
-  function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
-    }
-    return fallbackCopy(text);
-  }
-
-  function fallbackCopy(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); } catch (_) {}
-    document.body.removeChild(ta);
-    return Promise.resolve();
-  }
-
-  function renderReadinessBadge(readinessId) {
-    const r = getReadiness(readinessId);
-    return `<span class="readiness-badge ${r.cssClass}" title="${escapeHtml(r.desc)}">
-      <span class="readiness-dot"></span>
-      <span>${escapeHtml(r.label)}</span>
-    </span>`;
-  }
-
-  function renderCategoryFilters() {
-    const container = document.getElementById('category-filters');
-    const allBtn = `<button type="button" data-category="all" class="filter-btn ${state.activeCategory === 'all' ? 'is-active' : ''}">
-      <span>All</span>
-      <span class="filter-count">[${PROJECTS.length}]</span>
-    </button>`;
-
-    const catBtns = CATEGORIES.map((cat) => {
-      const count = PROJECTS.filter((p) => p.category === cat.id).length;
-      const active = state.activeCategory === cat.id ? 'is-active' : '';
-      return `<button type="button" data-category="${cat.id}" class="filter-btn ${active}">
-        <span>${escapeHtml(cat.label)}</span>
-        <span class="filter-count">[${count}]</span>
-      </button>`;
-    }).join('');
-
-    container.innerHTML = allBtn + catBtns;
-  }
-
-  function renderReadinessLegend() {
-    const container = document.getElementById('readiness-legend');
-    container.innerHTML = READINESS.map((r) => {
-      const active = state.activeReadiness === r.id ? 'is-active' : '';
-      return `<button type="button" data-readiness="${r.id}" class="legend-item ${active}">
-        ${renderReadinessBadge(r.id)}
-        <span class="legend-desc">${escapeHtml(r.desc)}</span>
-      </button>`;
-    }).join('');
-  }
-
-  function renderCard(project) {
-    const primaryUrl = project.website || project.repo;
-    const isCopied = state.copiedId === project.id;
-    const langColor = LANGUAGE_COLORS[project.language] || '#94a3b8';
-    const featuredClass = project.featured ? 'is-featured blueprint-frame' : '';
-
-    const websiteLink = project.website
-      ? `<a href="${escapeHtml(project.website)}" target="_blank" rel="noopener noreferrer" class="card-btn primary">${escapeHtml(project.websiteLabel || 'web app ↗')}</a>`
-      : '';
-
-    const repoLinks = project.repo
-      ? `<a href="${escapeHtml(project.repo)}" target="_blank" rel="noopener noreferrer" class="card-btn">repo ↗</a>
-          <button
-            type="button"
-            class="card-btn copy-btn"
-            data-copy-id="${escapeHtml(project.id)}"
-            data-copy-cmd="${escapeHtml('git clone ' + project.repo + '.git')}"
-            title="Copy git clone command"
-          >
-            ${isCopied ? '<span style="color: var(--hacker-green);">copied</span>' : 'clone'}
-          </button>`
-      : '';
-
-    const licenseMarkup = project.license
-      ? `<span>&middot;</span><span>${escapeHtml(project.license)}</span>`
-      : '';
-
-    return `
-      <article class="project-card ${featuredClass}">
+  {%- for cat in categories %}
+  {%- assign cat_items = projects | where: "category", cat.id %}
+  {%- if cat_items.size > 0 %}
+  <section class="category-section" aria-labelledby="category-{{ cat.id }}">
+    <h2 class="category-heading" id="category-{{ cat.id }}">
+      <span class="category-index" aria-hidden="true">{{ cat.code }} //</span>
+      <span>{{ cat.label | escape }}</span>
+      <span class="category-count" aria-hidden="true">[{{ cat_items | size | prepend: "0" | slice: -2, 2 }}]</span>
+    </h2>
+    <div class="cards-grid">
+      {%- for project in cat_items %}
+      {%- assign stage = stages | where: "id", project.readiness | first %}
+      {%- assign primary_url = project.website | default: project.repo %}
+      <article class="project-card{% if project.featured %} is-featured blueprint-frame{% endif %}" data-category="{{ project.category }}" data-readiness="{{ project.readiness }}">
         <div>
           <div class="card-header">
-            <div class="card-title-wrap">
-              <h3 class="card-title">
-                <a href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.name)}</a>
-              </h3>
-            </div>
-            ${renderReadinessBadge(project.readiness)}
+            <h3 class="card-title">
+              <a href="{{ primary_url | escape }}" target="_blank" rel="noopener noreferrer">{{ project.name | escape }}</a>
+            </h3>
+            <span class="readiness-badge {{ stage.cssClass }}" title="{{ stage.desc | escape }}">
+              <span class="readiness-dot"></span>
+              <span>{{ stage.label | escape }}</span>
+            </span>
           </div>
-          <p class="card-desc">${escapeHtml(project.description)}</p>
+          <p class="card-desc">{{ project.description | escape }}</p>
         </div>
 
         <div class="card-footer">
           <div class="card-meta">
-            <span class="lang-chip">
-              <span class="lang-dot" style="background-color: ${langColor};"></span>
-              <span>${escapeHtml(project.language)}</span>
-            </span>
-            ${licenseMarkup}
-            <span>&middot;</span>
-            <span>${escapeHtml(project.updated)}</span>
+            <span class="lang-chip" data-lang="{{ project.language | escape }}">{{ project.language | escape }}</span>
+            {%- if project.license %}
+            <span aria-hidden="true">&middot;</span>
+            <span>{{ project.license | escape }}</span>
+            {%- endif %}
+            <span aria-hidden="true">&middot;</span>
+            <span>{{ project.updated | escape }}</span>
           </div>
 
           <div class="card-links">
-            ${websiteLink}
-            ${repoLinks}
+            {%- if project.website %}
+            <a href="{{ project.website | escape }}" target="_blank" rel="noopener noreferrer" class="card-btn primary">{{ project.websiteLabel | default: "web app ↗" | escape }}<span class="sr-only"> {{ project.name | escape }}</span></a>
+            {%- endif %}
+            {%- if project.repo %}
+            <a href="{{ project.repo | escape }}" target="_blank" rel="noopener noreferrer" class="card-btn">repo ↗<span class="sr-only"> {{ project.name | escape }}</span></a>
+            <button type="button" class="card-btn copy-btn js-only" data-copy-cmd="git clone {{ project.repo | escape }}.git" title="Copy git clone command"><span class="copy-label">clone</span><span class="sr-only"> {{ project.name | escape }} (copies command)</span></button>
+            {%- endif %}
           </div>
         </div>
       </article>
-    `;
-  }
+      {%- endfor %}
+    </div>
+  </section>
+  {%- endif %}
+  {%- endfor %}
 
-  function renderProjects() {
-    const root = document.getElementById('projects-root');
-    const resetBtn = document.getElementById('reset-filters');
-    const summaryEl = document.getElementById('active-filter-summary');
+  <div id="empty-state" class="empty-state" hidden>
+    <p>No projects match this combination of filters.</p>
+    <button type="button" class="reset-link" data-reset>[ reset filters ]</button>
+  </div>
 
-    const filtered = PROJECTS.filter((p) => {
-      const matchCat = state.activeCategory === 'all' || p.category === state.activeCategory;
-      const matchReady = state.activeReadiness === 'all' || p.readiness === state.activeReadiness;
-      return matchCat && matchReady;
-    });
+  <div id="copy-status" class="sr-only" role="status"></div>
+</main>
 
-    const hasFilter = state.activeCategory !== 'all' || state.activeReadiness !== 'all';
-    resetBtn.style.display = hasFilter ? 'inline' : 'none';
-    summaryEl.textContent = hasFilter
-      ? `showing ${filtered.length} of ${PROJECTS.length}`
-      : `showing all (${PROJECTS.length})`;
+<script>
+  (() => {
+    // Cards are rendered by Jekyll; this only filters them and copies clone commands.
+    const state = { category: 'all', readiness: 'all' };
+    const cards = [...document.querySelectorAll('.project-card')];
+    const sections = [...document.querySelectorAll('.category-section')];
+    const categoryButtons = [...document.querySelectorAll('.filter-btn')];
+    const readinessButtons = [...document.querySelectorAll('.legend-item')];
+    const resetButton = document.getElementById('reset-filters');
+    const summary = document.getElementById('active-filter-summary');
+    const emptyState = document.getElementById('empty-state');
+    const copyStatus = document.getElementById('copy-status');
 
-    if (filtered.length === 0) {
-      root.innerHTML = `<div class="empty-state">No projects match the current filter combination. Click [ reset filters ] above to view all projects.</div>`;
-      return;
+    const inCategory = (card, id) => id === 'all' || card.dataset.category === id;
+    const inReadiness = (card, id) => id === 'all' || card.dataset.readiness === id;
+
+    function update() {
+      let shown = 0;
+      cards.forEach((card) => {
+        const visible = inCategory(card, state.category) && inReadiness(card, state.readiness);
+        card.hidden = !visible;
+        if (visible) shown += 1;
+      });
+
+      sections.forEach((section) => {
+        const count = section.querySelectorAll('.project-card:not([hidden])').length;
+        section.hidden = count === 0;
+        section.querySelector('.category-count').textContent = `[${String(count).padStart(2, '0')}]`;
+      });
+
+      // Category counts reflect the selected readiness, so they predict what a click will show.
+      categoryButtons.forEach((btn) => {
+        const id = btn.dataset.category;
+        const count = cards.filter((c) => inCategory(c, id) && inReadiness(c, state.readiness)).length;
+        btn.setAttribute('aria-pressed', String(id === state.category));
+        btn.querySelector('.filter-count').textContent = `[${count}]`;
+      });
+      readinessButtons.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.readiness === state.readiness));
+      });
+
+      const filtered = state.category !== 'all' || state.readiness !== 'all';
+      resetButton.hidden = !filtered;
+      emptyState.hidden = shown > 0;
+      summary.textContent = filtered ? `showing ${shown} of ${cards.length}` : `showing all (${cards.length})`;
     }
 
-    root.innerHTML = CATEGORIES.map((cat) => {
-      const items = filtered.filter((p) => p.category === cat.id);
-      if (items.length === 0) return '';
-      return `
-        <section class="category-section" aria-label="${escapeHtml(cat.label)}">
-          <h2 class="category-heading">
-            <span class="category-index">${cat.code} //</span>
-            <span>${escapeHtml(cat.label)}</span>
-            <span class="category-count">[${String(items.length).padStart(2, '0')}]</span>
-          </h2>
-          <div class="cards-grid">
-            ${items.map(renderCard).join('')}
-          </div>
-        </section>
-      `;
-    }).join('');
-  }
+    categoryButtons.forEach((btn) => btn.addEventListener('click', () => {
+      state.category = btn.dataset.category;
+      update();
+    }));
 
-  function renderAll() {
-    renderCategoryFilters();
-    renderReadinessLegend();
-    renderProjects();
-  }
+    readinessButtons.forEach((btn) => btn.addEventListener('click', () => {
+      state.readiness = state.readiness === btn.dataset.readiness ? 'all' : btn.dataset.readiness;
+      update();
+    }));
 
-  document.getElementById('category-filters').addEventListener('click', (e) => {
-    const btn = e.target.closest('.filter-btn');
-    if (!btn) return;
-    state.activeCategory = btn.getAttribute('data-category');
-    renderAll();
-  });
+    document.querySelectorAll('[data-reset]').forEach((btn) => btn.addEventListener('click', () => {
+      state.category = 'all';
+      state.readiness = 'all';
+      update();
+      categoryButtons[0].focus(); // the reset button just hid itself
+    }));
 
-  document.getElementById('readiness-legend').addEventListener('click', (e) => {
-    const btn = e.target.closest('.legend-item');
-    if (!btn) return;
-    const chosen = btn.getAttribute('data-readiness');
-    state.activeReadiness = state.activeReadiness === chosen ? 'all' : chosen;
-    renderAll();
-  });
+    function fallbackCopy(text) {
+      const previousFocus = document.activeElement;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+      if (previousFocus) previousFocus.focus();
+      return ok;
+    }
 
-  document.getElementById('reset-filters').addEventListener('click', () => {
-    state.activeCategory = 'all';
-    state.activeReadiness = 'all';
-    renderAll();
-  });
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        return fallbackCopy(text);
+      }
+    }
 
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('.copy-btn');
-    if (!btn) return;
-    const id = btn.getAttribute('data-copy-id');
-    const cmd = btn.getAttribute('data-copy-cmd');
-    copyText(cmd).then(() => {
-      state.copiedId = id;
-      renderProjects();
-      if (copyTimer) clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => {
-        state.copiedId = null;
-        renderProjects();
-      }, 1600);
+    document.querySelectorAll('.copy-btn').forEach((btn) => {
+      const label = btn.querySelector('.copy-label');
+      let timer;
+      btn.addEventListener('click', async () => {
+        const ok = await copyText(btn.dataset.copyCmd);
+        label.textContent = ok ? 'copied' : 'failed';
+        btn.classList.toggle('is-copied', ok);
+        copyStatus.textContent = ok ? 'Clone command copied' : 'Could not copy clone command';
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          label.textContent = 'clone';
+          btn.classList.remove('is-copied');
+          copyStatus.textContent = '';
+        }, 1600);
+      });
     });
-  });
-
-  renderAll();
+  })();
 </script>

@@ -6,7 +6,7 @@
       --bg-inset: #101311;
       --text: #eaeaea;
       --text-muted: #9aa59d;
-      --text-dim: #68756c;
+      --text-dim: #87948b;
       --hacker-green: #b5e853;
       --hacker-green-dim: rgba(181, 232, 83, 0.28);
       --hacker-green-glow: rgba(181, 232, 83, 0.14);
@@ -24,13 +24,41 @@
       --r-builds: #f5c542;
       --r-raw: #94a3b8;
       --r-scratch: #c084fc;
-      --r-shelved: #7a857e;
+      --r-shelved: #8d9992;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    :root {
+      color-scheme: dark;
+    }
+
+    /* Form controls don't inherit the page font by default */
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--hacker-green);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
     body {
@@ -113,7 +141,7 @@
     .spec-meta {
       margin-top: 0.45rem;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       color: var(--text-dim);
       letter-spacing: 0.04em;
       display: flex;
@@ -215,11 +243,25 @@
       justify-content: space-between;
       gap: 0.75rem;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
+      font-size: 0.75rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.1em;
       color: var(--text-dim);
+    }
+
+    .control-heading h2 {
+      font: inherit;
+    }
+
+    .control-hint {
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    #active-filter-summary {
+      white-space: nowrap;
     }
 
     .filter-bar {
@@ -232,15 +274,16 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
+      min-height: 2rem;
       padding: 0.32rem 0.68rem;
       border: 1px solid var(--border);
       border-radius: 2px;
       background: var(--bg-inset);
       color: var(--text-muted);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
+      font-size: 0.78rem;
       cursor: pointer;
-      transition: all 130ms ease;
+      transition: border-color 130ms ease, color 130ms ease, background 130ms ease;
     }
 
     .filter-btn:hover {
@@ -248,15 +291,15 @@
       color: var(--text);
     }
 
-    .filter-btn.is-active {
+    .filter-btn[aria-pressed="true"] {
       border-color: var(--hacker-green);
       background: rgba(181, 232, 83, 0.11);
       color: var(--hacker-green);
     }
 
     .filter-count {
-      font-size: 0.68rem;
-      opacity: 0.7;
+      font-size: 0.75rem;
+      opacity: 0.85;
     }
 
     /* Readiness Legend Grid */
@@ -267,6 +310,7 @@
     }
 
     .legend-item {
+      position: relative;
       display: flex;
       align-items: flex-start;
       gap: 0.55rem;
@@ -285,15 +329,46 @@
       background: var(--bg-panel-hover);
     }
 
-    .legend-item.is-active {
+    .legend-item[aria-pressed="true"] {
       border-color: var(--hacker-green);
       background: rgba(181, 232, 83, 0.08);
     }
 
     .legend-desc {
-      font-size: 0.75rem;
-      line-height: 1.35;
+      font-size: 0.8rem;
+      line-height: 1.4;
       color: var(--text-muted);
+    }
+
+    /* On phones the key collapses to chips; the selected stage shows its description */
+    @media (max-width: 559px) {
+      .control-hint {
+        display: none;
+      }
+
+      .legend-grid {
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      .legend-item {
+        width: auto;
+        align-items: center;
+        padding: 0.3rem;
+      }
+
+      .legend-item[aria-pressed="true"] {
+        width: 100%;
+      }
+
+      .legend-item[aria-pressed="false"] .legend-desc {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
     }
 
     .reset-link {
@@ -301,9 +376,12 @@
       border: none;
       color: var(--hacker-cyan);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
+      font-size: 0.75rem;
+      letter-spacing: 0;
+      text-transform: none;
       cursor: pointer;
-      padding: 0;
+      padding: 0.2rem 0;
+      margin: -0.2rem 0;
     }
     .reset-link:hover {
       text-decoration: underline;
@@ -317,9 +395,9 @@
       padding: 0.16rem 0.48rem;
       border-radius: 2px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
+      font-size: 0.75rem;
       font-weight: 600;
-      letter-spacing: 0.03em;
+      letter-spacing: 0;
       white-space: nowrap;
       border: 1px solid currentColor;
       flex-shrink: 0;
@@ -350,10 +428,10 @@
       align-items: center;
       gap: 0.75rem;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
+      font-size: 0.85rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.12em;
       color: var(--hacker-green);
       margin-bottom: 1rem;
       text-shadow: 0 0 6px var(--hacker-green-glow);
@@ -372,7 +450,7 @@
     }
 
     .category-count {
-      font-size: 0.7rem;
+      font-size: 0.75rem;
       color: var(--text-dim);
       letter-spacing: 0.05em;
       font-weight: 500;
@@ -427,13 +505,6 @@
       gap: 0.5rem 0.75rem;
     }
 
-    .card-title-wrap {
-      display: flex;
-      align-items: baseline;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
     .card-title {
       font-family: 'JetBrains Mono', monospace;
       font-size: 1.02rem;
@@ -449,6 +520,7 @@
     }
 
     .card-title a {
+      display: inline-block;
       color: inherit;
     }
 
@@ -481,7 +553,7 @@
       align-items: center;
       gap: 0.5rem;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
+      font-size: 0.76rem;
       color: var(--text-dim);
     }
 
@@ -492,32 +564,42 @@
       color: var(--text-muted);
     }
 
-    .lang-dot {
+    .lang-chip::before {
+      content: '';
       width: 7px;
       height: 7px;
       border-radius: 50%;
       flex-shrink: 0;
+      background: var(--lang-color, #94a3b8);
     }
+
+    .lang-chip[data-lang="Rust"]    { --lang-color: #dea584; }
+    .lang-chip[data-lang="Python"]  { --lang-color: #4b8bbe; }
+    .lang-chip[data-lang="HTML"]    { --lang-color: #e34c26; }
+    .lang-chip[data-lang="Java"]    { --lang-color: #d69e2e; }
+    .lang-chip[data-lang="Web App"] { --lang-color: #63c0f5; }
 
     .card-links {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 0.45rem;
     }
 
     .card-btn {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 0.3rem;
-      padding: 0.25rem 0.55rem;
+      min-height: 2rem;
+      padding: 0.25rem 0.6rem;
       border: 1px solid var(--border);
       border-radius: 2px;
       background: var(--bg-inset);
       color: var(--text-muted);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.71rem;
+      font-size: 0.76rem;
       cursor: pointer;
-      transition: all 130ms ease;
+      transition: border-color 130ms ease, color 130ms ease, background 130ms ease;
     }
 
     .card-btn:hover {
@@ -536,6 +618,16 @@
       border-color: var(--hacker-green);
       background: rgba(181, 232, 83, 0.18);
       color: var(--hacker-green);
+    }
+
+    .card-btn.is-copied {
+      border-color: var(--hacker-green);
+      color: var(--hacker-green);
+    }
+
+    .copy-label {
+      min-width: 6ch; /* "copied" is one character longer than "clone" */
+      text-align: center;
     }
 
     .empty-state {
@@ -560,11 +652,37 @@
       justify-content: space-between;
       gap: 0.75rem;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       color: var(--text-dim);
     }
 
     .footer-links {
       display: flex;
       gap: 1.25rem;
+    }
+
+    .footer-links a {
+      padding: 0.25rem 0;
+    }
+
+    /* Comfortable tap targets on touch screens */
+    @media (pointer: coarse) {
+      .filter-btn,
+      .card-btn,
+      .btn-outline,
+      .legend-item {
+        min-height: 2.5rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+
+      .project-card:hover {
+        transform: none;
+      }
     }

@@ -33,7 +33,7 @@ readiness:
   - id: raw
     label: "Raw / WIP"
     cssClass: "r-raw"
-    desc: "Pushed to GitHub, not really usable yet."
+    desc: "Available, not really usable yet."
   - id: scratch
     label: "Scratch-My-Itch"
     cssClass: "r-scratch"
@@ -171,6 +171,19 @@ items:
     website: null
     description: "Fast, standalone Rust simulator of small Beyond All Reason battles with tools to train and inspect small, readable neural-network brains—no full BAR install required."
 
+  # - id: strata-bedrock
+  #   name: "Strata Bedrock"
+  #   category: ai-web
+  #   readiness: raw
+  #   featured: false
+  #   language: "Web App"
+  #   license: null
+  #   updated: "Sign-in required"
+  #   repo: null
+  #   website: "https://strata-bedrock-wj482.teamwija.chatgpt.site"
+  #   websiteLabel: "open app ↗"
+  #   description: "Minecraft Bedrock Edition editor."
+
   - id: ConnectX
     name: "ConnectX"
     category: games
@@ -181,7 +194,7 @@ items:
     updated: "Sep 2020"
     repo: "https://github.com/wlockwood/ConnectX"
     website: null
-    description: "Generalized Connect Four variant supporting configurable board sizes (up to 100×100) and custom win lengths."
+    description: "Generalized Connect Four variant supporting configurable board sizes (up to 100×100) and custom win lengths. This was a demo project I made multiple times while working with software development beginners."
 
   # ── AI & Web Tools ──
   - id: frontier-model-tracker
@@ -196,16 +209,3 @@ items:
     website: "https://frontier-model-tracker.teamwija.chatgpt.site"
     websiteLabel: "open app ↗"
     description: "Interactive dashboard comparing frontier AI models by benchmark performance, coding scores, cost per task, execution time, and API pricing across reasoning effort levels."
-
-  - id: strata-bedrock
-    name: "Strata Bedrock"
-    category: ai-web
-    readiness: works-ish
-    featured: false
-    language: "Web App"
-    license: null
-    updated: "Sign-in required"
-    repo: null
-    website: "https://strata-bedrock-wj482.teamwija.chatgpt.site"
-    websiteLabel: "open app ↗"
-    description: "Hosted web application (currently gated behind ChatGPT sign-in — update this summary in _data/projects.yml once public)."
