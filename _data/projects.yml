@@ -21,7 +21,7 @@ readiness:
   - id: usable
     label: "Usable"
     cssClass: "r-usable"
-    desc: "Useful or fun — worth trying out."
+    desc: "Useful or fun - worth trying out."
   - id: works-ish
     label: "Works-ish"
     cssClass: "r-works"
@@ -29,7 +29,7 @@ readiness:
   - id: builds
     label: "Builds (YMMV)"
     cssClass: "r-builds"
-    desc: "Might build for you; untested outside my setup."
+    desc: "Might build for you, but untested outside my setup."
   - id: raw
     label: "Raw / WIP"
     cssClass: "r-raw"
@@ -69,7 +69,7 @@ items:
     repo: null
     website: "https://washington-repeater-atlas.teamwija.chatgpt.site"
     websiteLabel: "open app ↗"
-    description: "Interactive Washington mesh repeater host inventory (Will-Radio). Search buildings and structures by name or organization, filter by building type, system, and county, and export selected locations as CSV."
+    description: "Interactive map of various public buildings that might be good candidates for mesh repeaters, including height where it could be found. Search buildings and structures by name or organization, filter by building type, system, and county, and export selected locations as CSV."
 
   - id: meshcompress
     name: "Mesh Compression Analysis"
@@ -81,25 +81,25 @@ items:
     updated: "Aug 2025"
     repo: "https://github.com/wlockwood/meshcompress"
     website: null
-    description: "Benchmarking and analysis comparing compression algorithms—including Huffman and arithmetic codecs—on real-world Meshtastic text message payloads."
+    description: "Benchmarking and analysis comparing compression algorithms - including Huffman and arithmetic codecs - on real-world Meshtastic text message payloads. Not useful to anybody unless they're working on specifically text compression algorithms."
 
   - id: worldpop-mirror
     name: "WorldPop Mirror"
     category: radio
-    readiness: scratch
+    readiness: usable
     featured: false
     language: "Data"
     license: null
     updated: "Aug 2026"
     repo: "https://github.com/wlockwood/worldpop-mirror"
     website: null
-    description: "Static mirror for WorldPop 2020 population datasets used alongside terrain and coverage tooling."
+    description: "Static mirror for WorldPop 2020 population datasets used alongside terrain and coverage tooling. Entirely so that RidgeCast can pull down the tiles faster as the first-party WorldPop site is slow."
 
   # ── 3D Print ──
   - id: turninator
     name: "Turninator"
     category: 3d-print
-    readiness: works-ish
+    readiness: usable
     featured: false
     language: "Rust"
     license: null
@@ -107,7 +107,7 @@ items:
     repo: "https://github.com/wlockwood/turninator"
     website: "https://will.wija.org/turninator/"
     websiteLabel: "web version ↗"
-    description: "Turns raw STL 3D models and planar G-code toolpaths into photorealistic turntable animations and 3D print showcases with realistic layer lines, lighting, and surface finishes."
+    description: "Turns raw STL 3D models and planar G-code toolpaths into photorealistic turntable animations and 3D print showcases with realistic layer lines, lighting, and surface finishes. This has both a web version and a local version."
 
   - id: vectify
     name: "Vectify"
@@ -132,7 +132,7 @@ items:
     updated: "Oct 2023"
     repo: "https://github.com/wlockwood/lits"
     website: null
-    description: "Local Image Tagging and Search — scans photo folders with local neural-network face recognition and writes recognized people directly to image metadata for tools like Lightroom."
+    description: "Local Image Tagging and Search - scans photo folders with local neural-network face recognition and writes recognized people directly to image metadata for tools like Lightroom."
 
   - id: achromasim
     name: "Achromasim"
@@ -169,7 +169,7 @@ items:
     updated: "Oct 2026"
     repo: "https://github.com/wlockwood/minibar"
     website: null
-    description: "Fast, standalone Rust simulator of small Beyond All Reason battles with tools to train and inspect small, readable neural-network brains—no full BAR install required."
+    description: "Fast, standalone Rust simulator of small Beyond All Reason battles with tools to train and inspect small, readable neural-network brains - no full BAR install required."
 
   # - id: strata-bedrock
   #   name: "Strata Bedrock"
