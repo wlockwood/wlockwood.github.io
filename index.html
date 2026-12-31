@@ -1,0 +1,262 @@
+---
+layout: default
+title: "./ wlockwood — Projects & Applications"
+---
+
+<section class="control-panel blueprint-frame" aria-label="Filters and Readiness Legend">
+  <div class="control-row">
+    <div class="control-heading">
+      <span>Category Filter</span>
+      <button id="reset-filters" type="button" class="reset-link" style="display:none;">[ reset filters ]</button>
+    </div>
+    <nav id="category-filters" class="filter-bar" aria-label="Filter by category"></nav>
+  </div>
+
+  <div class="control-row">
+    <div class="control-heading">
+      <span>Readiness Key (click any stage to filter)</span>
+      <span id="active-filter-summary">showing all</span>
+    </div>
+    <div id="readiness-legend" class="legend-grid"></div>
+  </div>
+</section>
+
+<main id="projects-root"></main>
+
+<script>
+  const CATEGORIES = {{ site.data.projects.categories | jsonify }};
+  const READINESS = {{ site.data.projects.readiness | jsonify }};
+  const PROJECTS = {{ site.data.projects.items | jsonify }};
+
+  const LANGUAGE_COLORS = {
+    Rust: '#dea584',
+    Python: '#4b8bbe',
+    HTML: '#e34c26',
+    Java: '#d69e2e',
+    Data: '#94a3b8',
+    'Web App': '#63c0f5',
+  };
+
+  const state = {
+    activeCategory: 'all',
+    activeReadiness: 'all',
+    copiedId: null,
+  };
+
+  let copyTimer = null;
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getReadiness(id) {
+    return READINESS.find((r) => r.id === id) || READINESS[READINESS.length - 1];
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    }
+    return fallbackCopy(text);
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+    return Promise.resolve();
+  }
+
+  function renderReadinessBadge(readinessId) {
+    const r = getReadiness(readinessId);
+    return `<span class="readiness-badge ${r.cssClass}" title="${escapeHtml(r.desc)}">
+      <span class="readiness-dot"></span>
+      <span>${escapeHtml(r.label)}</span>
+    </span>`;
+  }
+
+  function renderCategoryFilters() {
+    const container = document.getElementById('category-filters');
+    const allBtn = `<button type="button" data-category="all" class="filter-btn ${state.activeCategory === 'all' ? 'is-active' : ''}">
+      <span>All</span>
+      <span class="filter-count">[${PROJECTS.length}]</span>
+    </button>`;
+
+    const catBtns = CATEGORIES.map((cat) => {
+      const count = PROJECTS.filter((p) => p.category === cat.id).length;
+      const active = state.activeCategory === cat.id ? 'is-active' : '';
+      return `<button type="button" data-category="${cat.id}" class="filter-btn ${active}">
+        <span>${escapeHtml(cat.label)}</span>
+        <span class="filter-count">[${count}]</span>
+      </button>`;
+    }).join('');
+
+    container.innerHTML = allBtn + catBtns;
+  }
+
+  function renderReadinessLegend() {
+    const container = document.getElementById('readiness-legend');
+    container.innerHTML = READINESS.map((r) => {
+      const active = state.activeReadiness === r.id ? 'is-active' : '';
+      return `<button type="button" data-readiness="${r.id}" class="legend-item ${active}">
+        ${renderReadinessBadge(r.id)}
+        <span class="legend-desc">${escapeHtml(r.desc)}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function renderCard(project) {
+    const primaryUrl = project.website || project.repo;
+    const isCopied = state.copiedId === project.id;
+    const langColor = LANGUAGE_COLORS[project.language] || '#94a3b8';
+    const featuredClass = project.featured ? 'is-featured blueprint-frame' : '';
+
+    const websiteLink = project.website
+      ? `<a href="${escapeHtml(project.website)}" target="_blank" rel="noopener noreferrer" class="card-btn primary">${escapeHtml(project.websiteLabel || 'web app ↗')}</a>`
+      : '';
+
+    const repoLinks = project.repo
+      ? `<a href="${escapeHtml(project.repo)}" target="_blank" rel="noopener noreferrer" class="card-btn">repo ↗</a>
+          <button
+            type="button"
+            class="card-btn copy-btn"
+            data-copy-id="${escapeHtml(project.id)}"
+            data-copy-cmd="${escapeHtml('git clone ' + project.repo + '.git')}"
+            title="Copy git clone command"
+          >
+            ${isCopied ? '<span style="color: var(--hacker-green);">copied</span>' : 'clone'}
+          </button>`
+      : '';
+
+    const licenseMarkup = project.license
+      ? `<span>&middot;</span><span>${escapeHtml(project.license)}</span>`
+      : '';
+
+    return `
+      <article class="project-card ${featuredClass}">
+        <div>
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h3 class="card-title">
+                <a href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.name)}</a>
+              </h3>
+            </div>
+            ${renderReadinessBadge(project.readiness)}
+          </div>
+          <p class="card-desc">${escapeHtml(project.description)}</p>
+        </div>
+
+        <div class="card-footer">
+          <div class="card-meta">
+            <span class="lang-chip">
+              <span class="lang-dot" style="background-color: ${langColor};"></span>
+              <span>${escapeHtml(project.language)}</span>
+            </span>
+            ${licenseMarkup}
+            <span>&middot;</span>
+            <span>${escapeHtml(project.updated)}</span>
+          </div>
+
+          <div class="card-links">
+            ${websiteLink}
+            ${repoLinks}
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderProjects() {
+    const root = document.getElementById('projects-root');
+    const resetBtn = document.getElementById('reset-filters');
+    const summaryEl = document.getElementById('active-filter-summary');
+
+    const filtered = PROJECTS.filter((p) => {
+      const matchCat = state.activeCategory === 'all' || p.category === state.activeCategory;
+      const matchReady = state.activeReadiness === 'all' || p.readiness === state.activeReadiness;
+      return matchCat && matchReady;
+    });
+
+    const hasFilter = state.activeCategory !== 'all' || state.activeReadiness !== 'all';
+    resetBtn.style.display = hasFilter ? 'inline' : 'none';
+    summaryEl.textContent = hasFilter
+      ? `showing ${filtered.length} of ${PROJECTS.length}`
+      : `showing all (${PROJECTS.length})`;
+
+    if (filtered.length === 0) {
+      root.innerHTML = `<div class="empty-state">No projects match the current filter combination. Click [ reset filters ] above to view all projects.</div>`;
+      return;
+    }
+
+    root.innerHTML = CATEGORIES.map((cat) => {
+      const items = filtered.filter((p) => p.category === cat.id);
+      if (items.length === 0) return '';
+      return `
+        <section class="category-section" aria-label="${escapeHtml(cat.label)}">
+          <h2 class="category-heading">
+            <span class="category-index">${cat.code} //</span>
+            <span>${escapeHtml(cat.label)}</span>
+            <span class="category-count">[${String(items.length).padStart(2, '0')}]</span>
+          </h2>
+          <div class="cards-grid">
+            ${items.map(renderCard).join('')}
+          </div>
+        </section>
+      `;
+    }).join('');
+  }
+
+  function renderAll() {
+    renderCategoryFilters();
+    renderReadinessLegend();
+    renderProjects();
+  }
+
+  document.getElementById('category-filters').addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    state.activeCategory = btn.getAttribute('data-category');
+    renderAll();
+  });
+
+  document.getElementById('readiness-legend').addEventListener('click', (e) => {
+    const btn = e.target.closest('.legend-item');
+    if (!btn) return;
+    const chosen = btn.getAttribute('data-readiness');
+    state.activeReadiness = state.activeReadiness === chosen ? 'all' : chosen;
+    renderAll();
+  });
+
+  document.getElementById('reset-filters').addEventListener('click', () => {
+    state.activeCategory = 'all';
+    state.activeReadiness = 'all';
+    renderAll();
+  });
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.copy-btn');
+    if (!btn) return;
+    const id = btn.getAttribute('data-copy-id');
+    const cmd = btn.getAttribute('data-copy-cmd');
+    copyText(cmd).then(() => {
+      state.copiedId = id;
+      renderProjects();
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        state.copiedId = null;
+        renderProjects();
+      }, 1600);
+    });
+  });
+
+  renderAll();
+</script>

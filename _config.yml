@@ -1,0 +1,12 @@
+title: "./ wlockwood"
+description: "Personal project index for William (@wlockwood): Radio, 3D Print, Photo/Video, Games, and AI & Web Tools."
+author: "William"
+github_username: "wlockwood"
+location: "Seattle Area, WA"
+url: "https://wlockwood.github.io"
+baseurl: ""
+
+# Custom local theme (no external remote_theme dependencies)
+markdown: kramdown
+exclude:
+  - README.md

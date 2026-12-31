@@ -1,0 +1,211 @@
+# Edit this file to add, update, recategorize, or change the Readiness level of any project.
+# Projects without a GitHub repository can set `repo: null` and `website: "https://..."`.
+categories:
+  - id: radio
+    code: "01"
+    label: "Radio"
+  - id: 3d-print
+    code: "02"
+    label: "3D Print"
+  - id: photo-video
+    code: "03"
+    label: "Photo/Video"
+  - id: games
+    code: "04"
+    label: "Games"
+  - id: ai-web
+    code: "05"
+    label: "AI & Web Tools"
+
+readiness:
+  - id: usable
+    label: "Usable"
+    cssClass: "r-usable"
+    desc: "Useful or fun — worth trying out."
+  - id: works-ish
+    label: "Works-ish"
+    cssClass: "r-works"
+    desc: "Kind of runs; expect rough edges."
+  - id: builds
+    label: "Builds (YMMV)"
+    cssClass: "r-builds"
+    desc: "Might build for you; untested outside my setup."
+  - id: raw
+    label: "Raw / WIP"
+    cssClass: "r-raw"
+    desc: "Pushed to GitHub, not really usable yet."
+  - id: scratch
+    label: "Scratch-My-Itch"
+    cssClass: "r-scratch"
+    desc: "Made for myself; here if curious, probably not useful to you."
+  - id: shelved
+    label: "Shelved"
+    cssClass: "r-shelved"
+    desc: "Older project; not actively maintained."
+
+items:
+  # ── Radio ──
+  - id: ridgecast
+    name: "RidgeCast"
+    category: radio
+    readiness: usable
+    featured: true
+    language: "Rust"
+    license: "GPL-3.0"
+    updated: "Dec 2026"
+    repo: "https://github.com/wlockwood/ridgecast"
+    website: "https://ridgecast.org/"
+    websiteLabel: "website ↗"
+    description: "Native, local-first desktop app (Rust + egui + wgpu) for planning radio and mesh networks on a real-world map. Combines interactive site editing, terrain-aware propagation, land-cover clutter, coverage maps, FCC amateur-license data, candidate-site search, and network analysis."
+
+  - id: washington-repeater-atlas
+    name: "Washington Mesh Site Candidates"
+    category: radio
+    readiness: usable
+    featured: false
+    language: "Web App"
+    license: null
+    updated: "Live web app"
+    repo: null
+    website: "https://washington-repeater-atlas.teamwija.chatgpt.site"
+    websiteLabel: "open app ↗"
+    description: "Interactive Washington mesh repeater host inventory (Will-Radio). Search buildings and structures by name or organization, filter by building type, system, and county, and export selected locations as CSV."
+
+  - id: meshcompress
+    name: "Mesh Compression Analysis"
+    category: radio
+    readiness: scratch
+    featured: false
+    language: "Python"
+    license: null
+    updated: "Aug 2025"
+    repo: "https://github.com/wlockwood/meshcompress"
+    website: null
+    description: "Benchmarking and analysis comparing compression algorithms—including Huffman and arithmetic codecs—on real-world Meshtastic text message payloads."
+
+  - id: worldpop-mirror
+    name: "WorldPop Mirror"
+    category: radio
+    readiness: scratch
+    featured: false
+    language: "Data"
+    license: null
+    updated: "Aug 2026"
+    repo: "https://github.com/wlockwood/worldpop-mirror"
+    website: null
+    description: "Static mirror for WorldPop 2020 population datasets used alongside terrain and coverage tooling."
+
+  # ── 3D Print ──
+  - id: turninator
+    name: "Turninator"
+    category: 3d-print
+    readiness: works-ish
+    featured: false
+    language: "Rust"
+    license: null
+    updated: "Oct 2026"
+    repo: "https://github.com/wlockwood/turninator"
+    website: "https://wlockwood.github.io/turninator/"
+    websiteLabel: "web version ↗"
+    description: "Turns raw STL 3D models and planar G-code toolpaths into photorealistic turntable animations and 3D print showcases with realistic layer lines, lighting, and surface finishes."
+
+  - id: vectify
+    name: "Vectify"
+    category: 3d-print
+    readiness: scratch
+    featured: false
+    language: "Rust"
+    license: "MIT"
+    updated: "Sep 2026"
+    repo: "https://github.com/wlockwood/vectify"
+    website: null
+    description: "Lightweight, one-off raster-to-vector tracing utility in Rust for converting pixel art into smooth vector shapes."
+
+  # ── Photo/Video ──
+  - id: lits
+    name: "LITS"
+    category: photo-video
+    readiness: shelved
+    featured: false
+    language: "Python"
+    license: null
+    updated: "Oct 2023"
+    repo: "https://github.com/wlockwood/lits"
+    website: null
+    description: "Local Image Tagging and Search — scans photo folders with local neural-network face recognition and writes recognized people directly to image metadata for tools like Lightroom."
+
+  - id: achromasim
+    name: "Achromasim"
+    category: photo-video
+    readiness: scratch
+    featured: false
+    language: "HTML"
+    license: null
+    updated: "Apr 2026"
+    repo: "https://github.com/wlockwood/achromasim"
+    website: null
+    description: "Browser-based visual experiment simulating achromatopsic (complete color-blind) vision."
+
+  # ── Games ──
+  - id: adaptive-command-hierarchy
+    name: "Adaptive Command Hierarchy"
+    category: games
+    readiness: builds
+    featured: false
+    language: "Rust"
+    license: null
+    updated: "Dec 2026"
+    repo: "https://github.com/wlockwood/adaptive-command-hierarchy"
+    website: null
+    description: "Beyond All Reason bot prototype using a tiered set of perceptron brains with bi-directional communication. Coordinates persistent squads through platoon plans in MiniBAR and as an experimental Windows BAR skirmish AI."
+
+  - id: minibar
+    name: "MiniBAR"
+    category: games
+    readiness: works-ish
+    featured: false
+    language: "Rust"
+    license: null
+    updated: "Oct 2026"
+    repo: "https://github.com/wlockwood/minibar"
+    website: null
+    description: "Fast, standalone Rust simulator of small Beyond All Reason battles with tools to train and inspect small, readable neural-network brains—no full BAR install required."
+
+  - id: ConnectX
+    name: "ConnectX"
+    category: games
+    readiness: shelved
+    featured: false
+    language: "Python"
+    license: null
+    updated: "Sep 2020"
+    repo: "https://github.com/wlockwood/ConnectX"
+    website: null
+    description: "Generalized Connect Four variant supporting configurable board sizes (up to 100×100) and custom win lengths."
+
+  # ── AI & Web Tools ──
+  - id: frontier-model-tracker
+    name: "Frontier Model Tracker"
+    category: ai-web
+    readiness: usable
+    featured: false
+    language: "Web App"
+    license: null
+    updated: "Live web app"
+    repo: null
+    website: "https://frontier-model-tracker.teamwija.chatgpt.site"
+    websiteLabel: "open app ↗"
+    description: "Interactive dashboard comparing frontier AI models by benchmark performance, coding scores, cost per task, execution time, and API pricing across reasoning effort levels."
+
+  - id: strata-bedrock
+    name: "Strata Bedrock"
+    category: ai-web
+    readiness: works-ish
+    featured: false
+    language: "Web App"
+    license: null
+    updated: "Sign-in required"
+    repo: null
+    website: "https://strata-bedrock-wj482.teamwija.chatgpt.site"
+    websiteLabel: "open app ↗"
+    description: "Hosted web application (currently gated behind ChatGPT sign-in — update this summary in _data/projects.yml once public)."
