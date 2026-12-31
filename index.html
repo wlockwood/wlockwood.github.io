@@ -39,8 +39,11 @@ title: "./ wlockwood — Projects & Applications"
 
     <div class="control-row">
       <div class="control-heading">
-        <h2 id="readiness-heading">Readiness Key <span class="control-hint js-only">(select to filter)</span></h2>
-        <span id="active-filter-summary" class="js-only" role="status">showing all ({{ projects | size }})</span>
+        <h2 id="readiness-heading">Readiness Key <span class="control-hint js-only">(ctrl/shift-click to pick several)</span></h2>
+        <span class="filter-status js-only">
+          <span id="active-filter-summary" role="status">showing all ({{ projects | size }})</span>
+          <button id="show-all" type="button" class="reset-link" data-show-all hidden>[ show all ]</button>
+        </span>
       </div>
       <div id="readiness-legend" class="legend-grid" role="group" aria-labelledby="readiness-heading">
         {%- for stage in stages %}
@@ -113,7 +116,7 @@ title: "./ wlockwood — Projects & Applications"
 
   <div id="empty-state" class="empty-state" hidden>
     <p>No projects match this combination of filters.</p>
-    <button type="button" class="reset-link" data-reset>[ reset filters ]</button>
+    <button type="button" class="reset-link" data-show-all>[ show all readiness levels ]</button>
   </div>
 
   <div id="copy-status" class="sr-only" role="status"></div>
@@ -122,23 +125,41 @@ title: "./ wlockwood — Projects & Applications"
 <script>
   (() => {
     // Cards are rendered by Jekyll; this only filters them and copies clone commands.
-    const state = { category: 'all', readiness: 'all' };
+    // An empty set means that group is not filtering anything.
+    const DEFAULT_READINESS = ['usable', 'works-ish'];
+    const state = { category: new Set(), readiness: new Set(DEFAULT_READINESS) };
     const cards = [...document.querySelectorAll('.project-card')];
     const sections = [...document.querySelectorAll('.category-section')];
     const categoryButtons = [...document.querySelectorAll('.filter-btn')];
     const readinessButtons = [...document.querySelectorAll('.legend-item')];
     const resetButton = document.getElementById('reset-filters');
+    const showAllButton = document.getElementById('show-all');
     const summary = document.getElementById('active-filter-summary');
     const emptyState = document.getElementById('empty-state');
     const copyStatus = document.getElementById('copy-status');
 
-    const inCategory = (card, id) => id === 'all' || card.dataset.category === id;
-    const inReadiness = (card, id) => id === 'all' || card.dataset.readiness === id;
+    const matches = (selected, value) => selected.size === 0 || selected.has(value);
+    const isDefault = () => state.category.size === 0
+      && state.readiness.size === DEFAULT_READINESS.length
+      && DEFAULT_READINESS.every((id) => state.readiness.has(id));
+
+    // Plain click picks only this filter (or clears it, if it was the only one).
+    // Ctrl, Shift or Cmd adds or removes it and leaves the others alone.
+    function select(selected, id, event) {
+      if (event.ctrlKey || event.shiftKey || event.metaKey) {
+        if (!selected.delete(id)) selected.add(id);
+      } else {
+        const wasOnly = selected.size === 1 && selected.has(id);
+        selected.clear();
+        if (!wasOnly) selected.add(id);
+      }
+    }
 
     function update() {
       let shown = 0;
       cards.forEach((card) => {
-        const visible = inCategory(card, state.category) && inReadiness(card, state.readiness);
+        const visible = matches(state.category, card.dataset.category)
+          && matches(state.readiness, card.dataset.readiness);
         card.hidden = !visible;
         if (visible) shown += 1;
       });
@@ -152,36 +173,52 @@ title: "./ wlockwood — Projects & Applications"
       // Category counts reflect the selected readiness, so they predict what a click will show.
       categoryButtons.forEach((btn) => {
         const id = btn.dataset.category;
-        const count = cards.filter((c) => inCategory(c, id) && inReadiness(c, state.readiness)).length;
-        btn.setAttribute('aria-pressed', String(id === state.category));
+        const count = cards.filter((c) => (id === 'all' || c.dataset.category === id)
+          && matches(state.readiness, c.dataset.readiness)).length;
+        const pressed = id === 'all' ? state.category.size === 0 : state.category.has(id);
+        btn.setAttribute('aria-pressed', String(pressed));
         btn.querySelector('.filter-count').textContent = `[${count}]`;
       });
       readinessButtons.forEach((btn) => {
-        btn.setAttribute('aria-pressed', String(btn.dataset.readiness === state.readiness));
+        btn.setAttribute('aria-pressed', String(state.readiness.has(btn.dataset.readiness)));
       });
 
-      const filtered = state.category !== 'all' || state.readiness !== 'all';
-      resetButton.hidden = !filtered;
+      const filtered = state.category.size > 0 || state.readiness.size > 0;
+      resetButton.hidden = isDefault();
+      showAllButton.hidden = !filtered;
       emptyState.hidden = shown > 0;
       summary.textContent = filtered ? `showing ${shown} of ${cards.length}` : `showing all (${cards.length})`;
     }
 
-    categoryButtons.forEach((btn) => btn.addEventListener('click', () => {
-      state.category = btn.dataset.category;
+    categoryButtons.forEach((btn) => btn.addEventListener('click', (event) => {
+      const id = btn.dataset.category;
+      if (id === 'all') state.category.clear();
+      else select(state.category, id, event);
       update();
     }));
 
-    readinessButtons.forEach((btn) => btn.addEventListener('click', () => {
-      state.readiness = state.readiness === btn.dataset.readiness ? 'all' : btn.dataset.readiness;
+    readinessButtons.forEach((btn) => btn.addEventListener('click', (event) => {
+      select(state.readiness, btn.dataset.readiness, event);
       update();
     }));
 
     document.querySelectorAll('[data-reset]').forEach((btn) => btn.addEventListener('click', () => {
-      state.category = 'all';
-      state.readiness = 'all';
+      state.category.clear();
+      state.readiness = new Set(DEFAULT_READINESS);
       update();
       categoryButtons[0].focus(); // the reset button just hid itself
     }));
+
+    // Lifts the readiness filter. From the control panel it lifts the category filter too;
+    // from the empty state it keeps the categories the visitor asked for.
+    document.querySelectorAll('[data-show-all]').forEach((btn) => btn.addEventListener('click', () => {
+      state.readiness.clear();
+      if (btn === showAllButton) state.category.clear();
+      update();
+      categoryButtons[0].focus(); // this button just hid itself
+    }));
+
+    update(); // apply the default filters
 
     function fallbackCopy(text) {
       const previousFocus = document.activeElement;

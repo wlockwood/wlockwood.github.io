@@ -260,8 +260,18 @@
       letter-spacing: 0;
     }
 
-    #active-filter-summary {
+    .filter-status {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0 0.6rem;
       white-space: nowrap;
+    }
+
+    /* Keeps Shift-click from highlighting page text */
+    .filter-btn,
+    .legend-item {
+      user-select: none;
     }
 
     .filter-bar {
