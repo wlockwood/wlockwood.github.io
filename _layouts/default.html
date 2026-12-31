@@ -39,6 +39,11 @@
     />
   </head>
   <body>
+    <div
+      class="topo"
+      aria-hidden="true"
+      data-points="{{ site.data.topo_points | jsonify }}"
+    ></div>
     <div class="container">
       <header class="site-header">
         <div class="header-top">
@@ -92,7 +97,7 @@
       <footer class="site-footer">
         <span
           >// {{ site.github_username }} &middot; dark-only blueprint
-          index</span
+          index &middot; Mt. St. Helens elevation: USGS</span
         >
         <div class="footer-links">
           <a
@@ -110,5 +115,6 @@
         </div>
       </footer>
     </div>
+    <script src="{{ '/assets/js/topo.js' | relative_url }}"></script>
   </body>
 </html>

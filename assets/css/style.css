@@ -78,6 +78,19 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Mt. St. Helens contours, visible only near the pointer (see topo.js) */
+    .topo {
+      --r: clamp(130px, 26vmin, 240px);
+      --r-reach: 90px; /* how far off screen a wander target may sit */
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: url('../topo-st-helens.svg') center / cover no-repeat;
+      -webkit-mask-image: radial-gradient(circle var(--r) at var(--mx, -999px) var(--my, -999px), #000 35%, transparent 100%);
+      mask-image: radial-gradient(circle var(--r) at var(--mx, -999px) var(--my, -999px), #000 35%, transparent 100%);
+    }
+
     .mono {
       font-family: 'JetBrains Mono', Monaco, 'Lucida Console', monospace;
     }
