@@ -122,6 +122,19 @@ items:
     description: "Lightweight, one-off raster-to-vector tracing utility in Rust for converting pixel art into smooth vector shapes."
 
   # ── Photo/Video ──
+  - id: restframe
+    name: "Restframe"
+    category: photo-video
+    readiness: usable
+    featured: false
+    language: "Rust"
+    license: null
+    updated: "Jan 2027"
+    repo: "https://github.com/wlockwood/restframe"
+    website: "https://will.wija.org/restframe/"
+    websiteLabel: "website ↗"
+    description: "Turns panning video shots into panogifs, or living panoramas - tracks the camera, holds the scenery still as it's revealed, and plays the live frame on top. Exports GIFs, videos, or image sequences from a desktop app or the command line. No ready-made downloads yet, so you'll need to build it from source."
+
   - id: lits
     name: "LITS"
     category: photo-video
