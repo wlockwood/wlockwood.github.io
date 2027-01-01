@@ -133,7 +133,7 @@ items:
     repo: "https://github.com/wlockwood/restframe"
     website: "https://will.wija.org/restframe/"
     websiteLabel: "website ↗"
-    description: "Turns panning video shots into panogifs, or living panoramas - tracks the camera, holds the scenery still as it's revealed, and plays the live frame on top. Exports GIFs, videos, or image sequences from a desktop app or the command line. No ready-made downloads yet, so you'll need to build it from source."
+    description: "Turns panning video shots into panogifs, or living panoramas - tracks the camera, holds the scenery still as it's revealed, and plays the live frame on top. Exports GIFs, videos, or image sequences from a desktop app or the command line. Windows downloads are available; on macOS or Linux you'll need to build it from source."
 
   - id: lits
     name: "LITS"
